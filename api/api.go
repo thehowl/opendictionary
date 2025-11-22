@@ -23,6 +23,7 @@ func (c *Config) Router() http.Handler {
 		w.Write([]byte("OpenDictionary API\n"))
 	})
 	r.Get("/definitions/{id:\\d+}", catch(c.getDefinition))
+	r.Get("/search", catch(c.searchDefinition))
 	return r
 }
 
@@ -41,6 +42,21 @@ func (c *Config) getDefinition(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	def, err := c.DB.GetDefinition(r.Context(), int64(id))
+	if err != nil {
+		return err
+	}
+	err = json.NewEncoder(w).Encode(def)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func (c *Config) searchDefinition(w http.ResponseWriter, r *http.Request) error {
+	searchTerm := r.URL.Query().Get("search")
+
+
+	def, err := c.DB.SearchDefinitions(r.Context(), searchTerm + "%")
 	if err != nil {
 		return err
 	}

@@ -35,3 +35,30 @@ func (q *Queries) GetDefinition(ctx context.Context, id int64) (Definition, erro
 	err := row.Scan(&i.ID, &i.Word, &i.Definition)
 	return i, err
 }
+
+const searchDefinitions = `-- name: SearchDefinitions :many
+SELECT id, word, definition FROM definitions WHERE word like ?
+`
+
+func (q *Queries) SearchDefinitions(ctx context.Context, word string) ([]Definition, error) {
+	rows, err := q.db.QueryContext(ctx, searchDefinitions, word)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Definition
+	for rows.Next() {
+		var i Definition
+		if err := rows.Scan(&i.ID, &i.Word, &i.Definition); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
