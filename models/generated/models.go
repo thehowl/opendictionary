@@ -5,7 +5,7 @@
 package generated
 
 type Definition struct {
-	ID         int64
-	Word       string
-	Definition string
+	ID         int64  `json:"id"`
+	Word       string `json:"word"`
+	Definition string `json:"definition"`
 }

@@ -14,8 +14,8 @@ INSERT INTO definitions (word, definition) VALUES (?, ?) RETURNING id, word, def
 `
 
 type AddDefinitionParams struct {
-	Word       string
-	Definition string
+	Word       string `json:"word"`
+	Definition string `json:"definition"`
 }
 
 func (q *Queries) AddDefinition(ctx context.Context, arg AddDefinitionParams) (Definition, error) {
